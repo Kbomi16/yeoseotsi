@@ -4,14 +4,16 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbopack --port 3010",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --port 3010",
+    "lint": "tsc --noEmit",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.97.0",
+    "@workspace/shared": "workspace:*",
     "@workspace/ui": "workspace:*",
     "axios": "^1.15.0",
     "lucide-react": "^1.8.0",
