@@ -57,7 +57,7 @@ cp .env.example apps/admin/.env.local
 └── README.md
 ```
 
-브랜드 primary 색은 `#8A42F0`입니다. 로고(하트가 든 숫자 6, 확정 v4)는 `packages/ui`의 `Logo` 컴포넌트와 `apps/web`, `apps/admin`의 `public/logo.svg`(마크), `public/wordmark.svg`에 있습니다.
+브랜드 primary 색은 `#8A42F0`입니다. 로고(하트가 든 숫자 6, 확정 v4)는 `packages/ui`의 `Logo` 컴포넌트와 `apps/web`, `apps/admin`의 `public/logo.svg`(마크), `public/wordmark.svg`에 있습니다. 파비콘은 각 앱 `app/icon.svg`, `app/apple-icon.png`, `app/favicon.ico`입니다.
 
 ---
 
