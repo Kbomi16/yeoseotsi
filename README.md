@@ -1,10 +1,10 @@
-# Next.js + shadcn/ui 모노레포 템플릿
+# 여섯시 (yeoseotsi)
 
-Turborepo와 pnpm 워크스페이스를 쓰는 Next.js 모노레포입니다. 공용 UI는 `packages/ui`에 두고 앱에서 `@workspace/ui`로 가져다 씁니다.
+퇴근 후, 사진보다 이야기로 만나는 직장인 소개팅 웹앱 모노레포입니다. pnpm 워크스페이스와 Turborepo를 쓰고, 웹·관리자는 Next.js, API는 NestJS, DB·인증·파일은 Supabase를 전제로 합니다.
 
 ## 요구 사항
 
-- Node.js 20 이상
+- Node.js 20 이상 (`.nvmrc` 참고)
 - [pnpm](https://pnpm.io/) 9.x (저장소 `packageManager` 필드와 맞출 것)
 
 ## 설치
@@ -15,22 +15,55 @@ Turborepo와 pnpm 워크스페이스를 쓰는 Next.js 모노레포입니다. �
 pnpm install
 ```
 
-## 자주 쓰는 명령 (루트)
-
-
-| 명령               | 설명                          |
-| ---------------- | --------------------------- |
-| `pnpm dev`       | 워크스페이스 전체 `dev` 태스크 (Turbo) |
-| `pnpm build`     | 프로덕션 빌드                     |
-| `pnpm typecheck` | TypeScript 검사               |
-| `pnpm format`    | Prettier 포맷                 |
-
-
-특정 앱만 개발 서버를 띄우려면:
+환경 변수 이름은 루트 `.env.example`을 복사해 사용합니다. Supabase SDK는 아직 연결하지 않았습니다.
 
 ```bash
-pnpm --filter web dev
+cp .env.example apps/web/.env.local
+cp .env.example apps/admin/.env.local
 ```
+
+## 자주 쓰는 명령 (루트)
+
+| 명령 | 설명 |
+| --- | --- |
+| `pnpm dev` | 워크스페이스 전체 `dev` (Turbo). web 3010, admin 3011, api 4000 |
+| `pnpm dev:web` | 웹만 (`http://localhost:3010`) |
+| `pnpm dev:admin` | 관리자만 (`http://localhost:3011`) |
+| `pnpm dev:api` | API만 (`http://localhost:4000`, `GET /health`) |
+| `pnpm build` | 프로덕션 빌드 |
+| `pnpm typecheck` | TypeScript 검사 |
+| `pnpm lint` | 패키지별 lint (현재는 타입 검사) |
+| `pnpm format` | Prettier 포맷 |
+
+특정 앱만 띄울 때는 `pnpm --filter web dev`처럼 필터를 써도 됩니다. 로컬 개발 포트는 3000을 쓰지 않습니다.
+
+## 디렉터리 구조
+
+```
+.
+├── apps/
+│   ├── web/                 # 사용자 웹 (Next.js App Router, Vercel 예정)
+│   ├── admin/               # 관리자 (Next.js App Router)
+│   └── api/                 # API (NestJS, Render 예정). GET /health
+├── packages/
+│   ├── shared/              # 공용 타입·상수 (@workspace/shared, workspace:*)
+│   ├── ui/                  # @workspace/ui — shadcn 컴포넌트, 글로벌 스타일
+│   └── typescript-config/   # 공유 tsconfig 프리셋
+├── _template/               # 새 Next 앱 복사용 스냅샷 (워크스페이스 밖)
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+├── .env.example
+└── README.md
+```
+
+브랜드 primary 색은 `#8A42F0`입니다. 로고(하트가 든 숫자 6)는 아직 넣지 않았고, 화면에는 자리만 두었습니다.
+
+---
+
+# Next.js + shadcn/ui 모노레포 템플릿 안내
+
+공용 UI는 `packages/ui`에 두고 앱에서 `@workspace/ui`로 가져다 씁니다. 스타일 토큰은 `packages/ui/src/styles/globals.css`의 CSS 변수와 Tailwind v4 `@theme`를 사용합니다.
 
 ## pnpm으로 패키지 설치하기
 
@@ -105,37 +138,8 @@ rsync -a --delete --exclude='node_modules' --exclude='.next' --exclude='.turbo' 
   apps/web/ _template/web/
 ```
 
-## 디렉터리 구조
-
-저장소 루트 기준으로 대략 다음과 같이 나뉩니다.
-
-```
-.
-├── apps/                    # 배포 가능한 애플리케이션 (워크스페이스 멤버)
-│   └── web/                 # 예: 기본 Next.js 앱 (app router, layout 등)
-│       ├── app/             # 라우트·페이지·레이아웃
-│       ├── components/      # 이 앱에서만 쓰는 컴포넌트 (providers 등)
-│       └── package.json     # 앱 이름은 여기 "name" (turbo --filter 에 사용)
-├── packages/                # 앱들이 나눠 쓰는 라이브러리 (워크스페이스 멤버)
-│   ├── ui/                  # @workspace/ui — shadcn 컴포넌트, 스타일, 공용 UI
-│   │   ├── src/
-│   │   │   ├── components/  # 버튼·사이드바·모달 등
-│   │   │   ├── hooks/
-│   │   │   ├── lib/
-│   │   │   ├── stores/      # 예: 모달 등 전역 UI 상태 (선택)
-│   │   │   └── styles/      # globals.css 등
-│   │   └── components.json  # shadcn CLI 설정 (-c packages/ui 가 이 파일을 찾음)
-│   └── typescript-config/   # 공유 tsconfig 프리셋
-├── _template/               # 워크스페이스 밖 — 복사용 앱 뼈대 (pnpm 워크스페이스 미포함)
-│   └── web/
-├── package.json             # 루트: turbo, prettier, 공용 도구/선택적 공용 deps
-├── pnpm-workspace.yaml      # apps/* , packages/* 만 워크스페이스로 인식
-├── turbo.json               # build / dev / typecheck 등 파이프라인
-└── README.md
-```
-
-- `apps/*`: 제품 단위로 실행·배포하는 단위. Next 설정, 환경 변수, 앱 전용 provider가 여기에 둘어가기 좋습니다.
+- `apps/*`: 제품 단위로 실행·배포하는 단위. Next 설정, 환경 변수, 앱 전용 provider가 여기에 들어가기 좋습니다.
 - `packages/ui`: 여러 앱에서 재사용하는 UI·스타일. shadcn 추가는 `-c packages/ui`로 이 패키지를 대상으로 합니다.
+- `packages/shared`: 웹·관리자·API가 나눠 쓰는 타입과 브랜드 상수.
 - `packages/typescript-config`: `@workspace/typescript-config`로 extends 하는 공통 TS 설정.
 - `_template/web`: 새 앱을 `apps/` 아래에 복사해서 시작할 때 쓰는 스냅샷. `pnpm-workspace.yaml`에 없어 `pnpm install` 대상이 아닙니다(복사 후 `apps/xxx`로 옮긴 뒤 install).
-
