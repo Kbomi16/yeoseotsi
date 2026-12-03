@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config"
 import { APP_GUARD } from "@nestjs/core"
 import { JwtAuthGuard } from "./auth/jwt-auth.guard"
 import { HealthController } from "./health.controller"
+import { MeModule } from "./me/me.module"
 import { SupabaseModule } from "./supabase/supabase.module"
 
 @Module({
@@ -12,6 +13,7 @@ import { SupabaseModule } from "./supabase/supabase.module"
       envFilePath: [".env.local", ".env"],
     }),
     SupabaseModule,
+    MeModule,
   ],
   controllers: [HealthController],
   providers: [
