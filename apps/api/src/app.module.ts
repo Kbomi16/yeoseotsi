@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
+import { APP_GUARD } from "@nestjs/core"
+import { JwtAuthGuard } from "./auth/jwt-auth.guard"
 import { HealthController } from "./health.controller"
 import { SupabaseModule } from "./supabase/supabase.module"
 
@@ -12,5 +14,11 @@ import { SupabaseModule } from "./supabase/supabase.module"
     SupabaseModule,
   ],
   controllers: [HealthController],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+  ],
 })
 export class AppModule {}
