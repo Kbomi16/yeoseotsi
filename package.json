@@ -1,10 +1,14 @@
 {
-  "name": "next-monorepo",
+  "name": "yeoseotsi",
   "version": "0.0.1",
   "private": true,
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "dev:api": "pnpm --filter api dev",
+    "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck"
   },
