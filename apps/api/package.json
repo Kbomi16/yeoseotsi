@@ -11,9 +11,12 @@
   },
   "dependencies": {
     "@nestjs/common": "^11.1.9",
+    "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^11.1.9",
     "@nestjs/platform-express": "^11.1.9",
+    "@supabase/supabase-js": "^2.120.0",
     "@workspace/shared": "workspace:*",
+    "jose": "^6.2.19",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },

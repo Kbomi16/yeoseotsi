@@ -15,7 +15,7 @@
 pnpm install
 ```
 
-환경 변수 이름은 루트 `.env.example`을 복사해 사용합니다. Supabase SDK는 아직 연결하지 않았습니다.
+환경 변수 이름은 루트 `.env.example`을 복사해 사용합니다. API 시크릿은 `apps/api/.env.local`에만 두고, 그 파일은 커밋하지 않습니다.
 
 ```bash
 cp .env.example apps/web/.env.local

@@ -31,3 +31,6 @@ coverage
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# supabase CLI
+supabase/.temp/
