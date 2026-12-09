@@ -1,0 +1,11 @@
+$kind: collection
+name: 여섯시 API
+description: 가입과 성인 확인. accessToken은 로컬 환경에서만 채운다.
+variables:
+  - key: baseUrl
+    value: http://localhost:4000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: "{{accessToken}}"

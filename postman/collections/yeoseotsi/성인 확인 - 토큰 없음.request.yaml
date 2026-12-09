@@ -1,0 +1,17 @@
+$kind: http-request
+name: 성인 확인 - 토큰 없음
+url: "{{baseUrl}}/me/adult-consent"
+method: POST
+auth:
+  type: noauth
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "birthDate": "1995-06-01",
+      "agreed": true
+    }
+order: 6000

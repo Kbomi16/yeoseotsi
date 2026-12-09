@@ -1,0 +1,15 @@
+$kind: http-request
+name: 성인 확인
+url: "{{baseUrl}}/me/adult-consent"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "birthDate": "1995-06-01",
+      "agreed": true
+    }
+order: 3000
