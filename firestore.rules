@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: profiles
+// Document ID: Firebase Auth uid
+// Fields:
+//   - birthDate: string (optional, YYYY-MM-DD, size 10) - 성인 확인용 생년월일
+//   - adultConsentAt: string (optional, ISO-8601, size <= 40) - 동의 시각. 클라이언트는 바꾸지 못함
+//   - createdAt: string (required, ISO-8601, size <= 40) - 생성 시각. 이후 불변
+//
+// 생년월일과 동의 시각은 NestJS Admin SDK가 기록한다.
+// 사용자는 자기 문서만 읽을 수 있고, 동의 필드는 서버만 쓴다.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isIsoTimestamp(value) {
+      return value is string &&
+        value.size() > 0 &&
+        value.size() <= 40;
+    }
+
+    function isValidBirthDate(value) {
+      return value is string &&
+        value.size() == 10 &&
+        value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasOnly(['birthDate', 'adultConsentAt', 'createdAt']) &&
+        data.keys().hasAll(['createdAt']) &&
+        isIsoTimestamp(data.createdAt) &&
+        (!('birthDate' in data) || data.birthDate == null || isValidBirthDate(data.birthDate)) &&
+        (!('adultConsentAt' in data) || data.adultConsentAt == null || isIsoTimestamp(data.adultConsentAt));
+    }
+
+    match /profiles/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidProfile(request.resource.data) &&
+        request.resource.data.adultConsentAt == null &&
+        (!('birthDate' in request.resource.data) || request.resource.data.birthDate == null);
+
+      allow update: if isOwner(userId) &&
+        isValidProfile(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.adultConsentAt == resource.data.adultConsentAt &&
+        request.resource.data.birthDate == resource.data.birthDate;
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

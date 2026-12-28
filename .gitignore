@@ -32,5 +32,12 @@ coverage
 .vscode/*
 !.vscode/extensions.json
 
-# supabase CLI
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+
+# local leftovers
 supabase/.temp/

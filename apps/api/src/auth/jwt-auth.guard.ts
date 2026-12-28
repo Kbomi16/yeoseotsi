@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import { SupabaseJwtService } from "../supabase/supabase-jwt.service"
+import { FirebaseAuthService } from "../firebase/firebase-auth.service"
 import type { AuthUser } from "./auth-user"
 import { IS_PUBLIC_KEY } from "./public.decorator"
 
@@ -31,7 +31,7 @@ const readBearerToken = (authorization?: string) => {
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly supabaseJwt: SupabaseJwtService,
+    private readonly firebaseAuth: FirebaseAuthService,
   ) {}
 
   canActivate = async (context: ExecutionContext) => {
@@ -42,7 +42,7 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) return true
 
     const request = context.switchToHttp().getRequest<AuthedRequest>()
-    request.user = await this.supabaseJwt.verifyAccessToken(
+    request.user = await this.firebaseAuth.verifyIdToken(
       readBearerToken(request.headers.authorization),
     )
     return true
