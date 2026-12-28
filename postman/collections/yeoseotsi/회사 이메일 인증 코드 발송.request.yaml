@@ -1,0 +1,14 @@
+$kind: http-request
+name: 회사 이메일 인증 코드 발송
+url: "{{baseUrl}}/verifications/email"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "worker@company.co.kr"
+    }
+order: 7000

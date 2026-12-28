@@ -34,3 +34,9 @@ coverage
 
 # supabase CLI
 supabase/.temp/
+
+# local mail and store fallback (dev only)
+.dev-mail.jsonl
+.dev-store.json
+apps/api/.dev-mail.jsonl
+apps/api/.dev-store.json
