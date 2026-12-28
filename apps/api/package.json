@@ -6,25 +6,29 @@
     "dev": "PORT=4000 nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
-    "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.spec.json",
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.spec.json",
+    "test": "jest --config jest.config.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.9",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^11.1.9",
     "@nestjs/platform-express": "^11.1.9",
-    "@supabase/supabase-js": "^2.120.0",
     "@workspace/shared": "workspace:*",
-    "jose": "^6.2.19",
+    "firebase-admin": "^13.10.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.14",
     "@nestjs/schematics": "^11.0.9",
+    "@nestjs/testing": "^11.1.9",
+    "@types/jest": "^30.0.0",
     "@types/node": "^25.1.0",
     "@workspace/typescript-config": "workspace:*",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.16",
     "typescript": "^5.9.3"
   }
 }

@@ -8,14 +8,18 @@
     "dev:web": "pnpm --filter web dev",
     "dev:admin": "pnpm --filter admin dev",
     "dev:api": "pnpm --filter api dev",
-    "lint": "turbo lint",
+    "lint": "turbo lint && tsc --noEmit -p scripts/tsconfig.json",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck && tsc --noEmit -p scripts/tsconfig.json",
+    "test": "turbo test"
   },
   "devDependencies": {
+    "@types/node": "^25.1.0",
     "@workspace/typescript-config": "workspace:*",
+    "firebase-admin": "^13.10.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
+    "tsx": "^4.23.16",
     "turbo": "^2.8.17",
     "typescript": "5.9.3"
   },
