@@ -1,9 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { createClient } from "@supabase/supabase-js"
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from "firebase/auth"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { getFirebaseAuth } from "@/lib/firebase"
 
 const ADULT_AGE = 19
 
@@ -33,18 +37,30 @@ const calculateInternationalAge = (birthDate: string) => {
   return age
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
 
 type SessionMode = "signup" | "login"
 
-const supabase =
-  supabaseUrl && supabaseKey
-    ? createClient(supabaseUrl, supabaseKey, {
-        auth: { persistSession: true, autoRefreshToken: true },
-      })
-    : null
+const readAuthMessage = (error: unknown) => {
+  if (!error || typeof error !== "object" || !("code" in error)) {
+    return "로그인하지 못했습니다."
+  }
+
+  const code = String((error as { code: unknown }).code)
+  if (code === "auth/email-already-in-use") {
+    return "이미 가입된 이메일입니다. 로그인해 주세요."
+  }
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
+    return "이메일 또는 비밀번호를 확인해 주세요."
+  }
+  if (code === "auth/invalid-email") {
+    return "이메일 형식을 확인해 주세요."
+  }
+  if (code === "auth/weak-password") {
+    return "비밀번호는 8자 이상이어야 합니다."
+  }
+  return "로그인하지 못했습니다."
+}
 
 export default function SignupForm() {
   const [mode, setMode] = useState<SessionMode>("signup")
@@ -59,8 +75,9 @@ export default function SignupForm() {
     event.preventDefault()
     setMessage("")
 
-    if (!supabase) {
-      setMessage("Supabase 공개 설정이 없습니다.")
+    const auth = getFirebaseAuth()
+    if (!auth) {
+      setMessage("Firebase 공개 설정이 없습니다.")
       return
     }
     if (!agreed) {
@@ -78,17 +95,12 @@ export default function SignupForm() {
 
     setPending(true)
     try {
-      const authResult =
+      const credential =
         mode === "signup"
-          ? await supabase.auth.signUp({ email, password })
-          : await supabase.auth.signInWithPassword({ email, password })
+          ? await createUserWithEmailAndPassword(auth, email, password)
+          : await signInWithEmailAndPassword(auth, email, password)
 
-      if (authResult.error) {
-        setMessage(authResult.error.message)
-        return
-      }
-
-      const accessToken = authResult.data.session?.access_token
+      const accessToken = await credential.user.getIdToken()
       if (!accessToken) {
         setMode("login")
         setMessage(
@@ -109,10 +121,10 @@ export default function SignupForm() {
       setMessage(
         response.ok
           ? "성인 확인을 저장했습니다."
-          : body.message ?? "성인 확인을 저장하지 못했습니다.",
+          : (body.message ?? "성인 확인을 저장하지 못했습니다."),
       )
-    } catch {
-      setMessage("성인 확인을 저장하지 못했습니다.")
+    } catch (error) {
+      setMessage(readAuthMessage(error))
     } finally {
       setPending(false)
     }

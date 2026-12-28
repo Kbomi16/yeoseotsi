@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { BRAND_NAME } from "@workspace/shared"
 import { Button } from "@workspace/ui/components/button"
 import { Logo } from "@workspace/ui/components/logo"
@@ -15,7 +16,9 @@ export default function Page() {
           관리자 앱 기본 화면입니다.
         </p>
       </div>
-      <Button className="hover:bg-primary-hover">대시보드</Button>
+      <Button asChild className="hover:bg-primary-hover">
+        <Link href="/login">로그인</Link>
+      </Button>
     </div>
   )
 }
