@@ -2,9 +2,9 @@ import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
 import { APP_GUARD } from "@nestjs/core"
 import { JwtAuthGuard } from "./auth/jwt-auth.guard"
+import { FirebaseModule } from "./firebase/firebase.module"
 import { HealthController } from "./health.controller"
 import { MeModule } from "./me/me.module"
-import { SupabaseModule } from "./supabase/supabase.module"
 
 @Module({
   imports: [
@@ -12,7 +12,7 @@ import { SupabaseModule } from "./supabase/supabase.module"
       isGlobal: true,
       envFilePath: [".env.local", ".env"],
     }),
-    SupabaseModule,
+    FirebaseModule,
     MeModule,
   ],
   controllers: [HealthController],
