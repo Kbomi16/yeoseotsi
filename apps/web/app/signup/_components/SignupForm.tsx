@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { createClient } from "@supabase/supabase-js"
+import { useRouter } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { apiUrl, supabase } from "@/lib/supabase-browser"
 
 const ADULT_AGE = 19
 
@@ -33,20 +34,10 @@ const calculateInternationalAge = (birthDate: string) => {
   return age
 }
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
-
 type SessionMode = "signup" | "login"
 
-const supabase =
-  supabaseUrl && supabaseKey
-    ? createClient(supabaseUrl, supabaseKey, {
-        auth: { persistSession: true, autoRefreshToken: true },
-      })
-    : null
-
 export default function SignupForm() {
+  const router = useRouter()
   const [mode, setMode] = useState<SessionMode>("signup")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -106,11 +97,18 @@ export default function SignupForm() {
         body: JSON.stringify({ birthDate, agreed: true }),
       })
       const body = (await response.json()) as { message?: string }
-      setMessage(
-        response.ok
-          ? "성인 확인을 저장했습니다."
-          : body.message ?? "성인 확인을 저장하지 못했습니다.",
-      )
+      if (!response.ok) {
+        setMessage(body.message ?? "성인 확인을 저장하지 못했습니다.")
+        return
+      }
+
+      const meResponse = await fetch(`${apiUrl}/me`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      const me = meResponse.ok
+        ? ((await meResponse.json()) as { workVerified?: boolean })
+        : null
+      router.push(me?.workVerified ? "/verify/done" : "/verify")
     } catch {
       setMessage("성인 확인을 저장하지 못했습니다.")
     } finally {
