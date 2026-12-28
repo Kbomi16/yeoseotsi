@@ -1,6 +1,6 @@
 # 여섯시 (yeoseotsi)
 
-퇴근 후, 사진보다 이야기로 만나는 직장인 소개팅 웹앱 모노레포입니다. pnpm 워크스페이스와 Turborepo를 쓰고, 웹·관리자는 Next.js, API는 NestJS, DB·인증·파일은 Supabase를 전제로 합니다.
+퇴근 후, 사진보다 이야기로 만나는 직장인 소개팅 웹앱 모노레포입니다. pnpm 워크스페이스와 Turborepo를 쓰고, 웹·관리자는 Next.js, API는 NestJS, DB·인증·파일은 Firebase를 전제로 합니다.
 
 ## 요구 사항
 
@@ -15,7 +15,7 @@
 pnpm install
 ```
 
-환경 변수 이름은 루트 `.env.example`을 복사해 사용합니다. API 시크릿은 `apps/api/.env.local`에만 두고, 그 파일은 커밋하지 않습니다.
+환경 변수 이름은 루트 `.env.example`을 복사해 사용합니다. 웹 SDK 설정은 Firebase 콘솔에서 복사하고, API 서비스 계정은 `apps/api/.env.local`에만 두고 커밋하지 않습니다.
 
 ```bash
 cp .env.example apps/web/.env.local
@@ -33,6 +33,7 @@ cp .env.example apps/admin/.env.local
 | `pnpm build` | 프로덕션 빌드 |
 | `pnpm typecheck` | TypeScript 검사 |
 | `pnpm lint` | 패키지별 lint (현재는 타입 검사) |
+| `pnpm test` | API Jest 테스트 |
 | `pnpm format` | Prettier 포맷 |
 
 특정 앱만 띄울 때는 `pnpm --filter web dev`처럼 필터를 써도 됩니다. 로컬 개발 포트는 3000을 쓰지 않습니다.
@@ -49,6 +50,12 @@ cp .env.example apps/admin/.env.local
 │   ├── shared/              # 공용 타입·상수 (@workspace/shared, workspace:*)
 │   ├── ui/                  # @workspace/ui — shadcn 컴포넌트, 글로벌 스타일
 │   └── typescript-config/   # 공유 tsconfig 프리셋
+├── docs/                    # Firestore 구조, Firebase 이전 안내
+├── scripts/                 # Supabase → Firestore 일회성 이전 스크립트
+├── firestore.rules
+├── storage.rules
+├── firebase.json
+├── .firebaserc
 ├── _template/               # 새 Next 앱 복사용 스냅샷 (워크스페이스 밖)
 ├── package.json
 ├── pnpm-workspace.yaml
